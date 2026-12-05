@@ -1,0 +1,54 @@
+#!/bin/bash
+set -e
+
+DOMAIN="darktree.net"
+EMAIL="maks@$DOMAIN"
+CERT="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
+
+apache2ctl -D FOREGROUND &
+APACHE_PID=$!
+
+trap 'kill "$APACHE_PID" 2>/dev/null || true' EXIT
+
+if [ "$CERTBOT" == "true" ]; then
+
+	# Give apache2 a chance to start before we try getting the certificate
+	until curl -fsS http://localhost/ > /dev/null; do
+		sleep 1
+	done
+
+	if [ ! -f "$CERT" ]; then
+		echo "Requesting Let's Encrypt certificate..."
+
+		until certbot certonly \
+		    --non-interactive \
+		    --agree-tos \
+		    --webroot \
+		    -w /var/www/html \
+		    --email "$EMAIL" \
+		    -d "$DOMAIN"; do
+
+		    echo "Certificate request failed. Retrying in 60 seconds..."
+		    sleep 60
+		done
+	fi
+
+	# Schedule certificate renewal
+	echo '0 */12 * * * root certbot renew --quiet --deploy-hook "apache2ctl -k graceful"' > /etc/cron.d/certbot-renew
+	chmod 0644 /etc/cron.d/certbot-renew
+
+	echo "SSL certificate is present."
+
+	# Enable SSL site
+	a2ensite darktree-le-ssl.conf
+
+else
+	echo "SSL certificate is NOT present."
+fi
+
+# Validate and reload Apache
+apache2ctl configtest
+apache2ctl -k graceful
+
+cron
+wait "$APACHE_PID"

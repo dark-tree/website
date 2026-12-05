@@ -1,0 +1,13 @@
+services:
+  website:
+    build:
+      context: ./website
+      network: host
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CERTBOT: ${CERTBOT:-true}
+    volumes:
+      - ./data/letsencrypt:/etc/letsencrypt
