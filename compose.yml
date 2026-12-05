@@ -1,4 +1,5 @@
 services:
+
   website:
     build:
       context: ./website
@@ -11,3 +12,22 @@ services:
       CERTBOT: ${CERTBOT:-true}
     volumes:
       - ./data/letsencrypt:/etc/letsencrypt
+
+  minecraft:
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    stdin_open: true
+    tty: true
+    build:
+      context: ./minecraft
+      network: host
+      args:
+        MINECRAFT: "26.3"
+        FABRIC_LOADER: "0.20.1"
+    restart: unless-stopped
+    ports:
+      - "25565:25565"
+    environment:
+      MEMORY: "1G"
+    volumes:
+      - ./data/minecraft:/minecraft
