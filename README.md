@@ -1,13 +1,13 @@
 ## Mail Managment
 ```bash
 # Add email account
-sudo docker compose exec mailserver setup email add maks@darktree.net
+sudo docker compose exec mailserver setup email add <address>
 
 # List accounts
 sudo docker compose exec mailserver setup email list
 
 # Change password
-sudo docker compose exec mailserver setup email update maks@darktree.net
+sudo docker compose exec mailserver setup email update <address>
 ```
 
 ## Docker Managment
