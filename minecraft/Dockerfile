@@ -28,14 +28,12 @@ RUN test -n "$MINECRAFT" && test -n "$FABRIC_LOADER" && java -jar /tmp/fabric-in
 
 RUN rm /tmp/fabric-installer.jar
 
+COPY root /staged
+
 # Install declared mods
 COPY mods.list /mods.list
 COPY setup.sh /setup.sh
 RUN chmod +x /setup.sh && /setup.sh && rm /setup.sh
-
-# Only stages them, we override the actual configs in entrypoint
-COPY server.properties /server.properties
-COPY config /config
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

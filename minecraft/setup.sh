@@ -10,14 +10,12 @@ function download() {
     fi
 
     echo "Downloading $URL ($JAR)..."
-    curl -fsSL "$JAR" -o "/mods/$(basename "$JAR")"
+    curl -fsSL "$JAR" -o "/staged/mods/$(basename "$JAR")"
 }
 
-mkdir -p /mods
+mkdir -p /staged/mods
 
 while IFS= read -r URL || [[ -n "$URL" ]]; do
     [[ -z "$URL" || "$URL" =~ ^[[:space:]]*# ]] && continue
     download "$URL"
 done < /mods.list
-
-ls -l /mods

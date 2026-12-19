@@ -35,6 +35,7 @@ services:
   cert-check:
     build: ./cert-check
     restart: "no"
+    stop_grace_period: 1s
     environment:
       RETRIES: 10
       DOMAIN: mail.darktree.net

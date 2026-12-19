@@ -20,4 +20,7 @@ sudo docker compose down
 
 # Show running containers
 sudo docker compose ps
+
+# Enter a specific container
+sudo docker exec -it <container> /bin/bash
 ```
