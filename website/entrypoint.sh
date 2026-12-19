@@ -5,6 +5,10 @@ DOMAIN="darktree.net"
 EMAIL="maks@$DOMAIN"
 CERT="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
 
+MAIL_DOMAIN="mail.$DOMAIN"
+MAIL_CERT="/etc/letsencrypt/live/$MAIL_DOMAIN/fullchain.pem"
+MAIL_KEY="/etc/letsencrypt/live/$MAIL_DOMAIN/privkey.pem"
+
 apache2ctl -D FOREGROUND &
 APACHE_PID=$!
 
@@ -18,7 +22,7 @@ if [ "$CERTBOT" == "true" ]; then
 	done
 
 	if [ ! -f "$CERT" ]; then
-		echo "Requesting Let's Encrypt certificate..."
+		echo "Requesting Let's Encrypt $DOMAIN certificate..."
 
 		until certbot certonly \
 		    --non-interactive \
@@ -33,17 +37,33 @@ if [ "$CERTBOT" == "true" ]; then
 		done
 	fi
 
-	# Schedule certificate renewal
-	echo '0 */12 * * * root certbot renew --quiet --deploy-hook "apache2ctl -k graceful"' > /etc/cron.d/certbot-renew
-	chmod 0644 /etc/cron.d/certbot-renew
-
-	echo "SSL certificate is present."
-
 	# Enable SSL site
 	a2ensite darktree-le-ssl.conf
 
+	if [ ! -f "$MAIL_CERT" ] || [ ! -f "$MAIL_KEY" ]; then
+		echo "Requesting Let's Encrypt $MAIL_DOMAIN certificate..."
+
+        until certbot certonly \
+		    --non-interactive \
+            --agree-tos \
+            --webroot \
+            -w /var/www/html \
+            --email "$EMAIL" \
+            --cert-name "$MAIL_DOMAIN" \
+            -d "$MAIL_DOMAIN"; do
+
+		    echo "Certificate request failed. Retrying in 60 seconds..."
+		    sleep 60
+		done
+    fi
+
+	# Schedule certificate renewal, mailserver should detect those on its own
+	echo '0 */12 * * * root certbot renew --quiet --deploy-hook "apache2ctl -k graceful"' > /etc/cron.d/certbot-renew
+	chmod 0644 /etc/cron.d/certbot-renew
+
+	echo "SSL certificate is available."
 else
-	echo "SSL certificate is NOT present."
+	echo "SSL certificate is NOT available."
 fi
 
 # Validate and reload Apache

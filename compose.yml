@@ -31,3 +31,34 @@ services:
       MEMORY: "1G"
     volumes:
       - ./data/minecraft:/minecraft
+
+  cert-check:
+    build: ./cert-check
+    restart: "no"
+    environment:
+      RETRIES: 10
+      DOMAIN: mail.darktree.net
+    volumes:
+      - ./data/letsencrypt:/etc/letsencrypt:ro
+    entrypoint: ["/bin/sh", "/check.sh"]
+
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:17.0.0-r9
+    hostname: mail.darktree.net
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      cert-check:
+        condition: service_completed_successfully
+    ports:
+      - "25:25"
+      - "993:993"
+    environment:
+      SSL_TYPE: letsencrypt
+    volumes:
+      - ./data/mail/mail-data:/var/mail
+      - ./data/mail/mail-state:/var/mail-state
+      - ./data/mail/mail-logs:/var/log/mail
+      - ./data/mail/config:/tmp/docker-mailserver
+      - ./data/letsencrypt:/etc/letsencrypt:ro
+      - /etc/localtime:/etc/localtime:ro
