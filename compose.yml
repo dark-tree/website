@@ -40,7 +40,6 @@ services:
       DOMAIN: mail.darktree.net
     volumes:
       - ./data/letsencrypt:/etc/letsencrypt:ro
-    entrypoint: ["/bin/sh", "/check.sh"]
 
   mailserver:
     image: ghcr.io/docker-mailserver/docker-mailserver:17.0.0-r9
