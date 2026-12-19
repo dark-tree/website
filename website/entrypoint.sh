@@ -40,6 +40,13 @@ if [ "$CERTBOT" == "true" ]; then
 	# Enable SSL site
 	a2ensite darktree-le-ssl.conf
 
+	cat > /etc/apache2/sites-available/darktree-rewrite.conf <<'EOF'
+	RewriteEngine On
+	RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+	RewriteCond %{SERVER_NAME} =darktree.net
+	RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,NE,R=permanent]
+EOF
+
 	if [ ! -f "$MAIL_CERT" ] || [ ! -f "$MAIL_KEY" ]; then
 		echo "Requesting Let's Encrypt $MAIL_DOMAIN certificate..."
 
