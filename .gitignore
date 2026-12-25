@@ -1,4 +1,4 @@
-deploy.sh
+remote
 .idea
 cmake-build-*
 data/
