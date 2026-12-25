@@ -4,12 +4,13 @@ set -e
 # A bit of a hack if we get too many of those maybe put the whole file in the repo
 echo "ServerName darktree.net" >> /etc/apache2/apache2.conf
 
-a2enmod rewrite ssl headers
+a2enmod rewrite ssl headers proxy proxy_http
 
 # Get rid of the default site
 a2dissite 000-default.conf
 
 # Enable the HTTP site
+a2ensite forgejo.conf
 a2ensite darktree.conf
 
 pushd starward

@@ -30,7 +30,8 @@ if [ "$CERTBOT" == "true" ]; then
 		    --webroot \
 		    -w /var/www/html \
 		    --email "$EMAIL" \
-		    -d "$DOMAIN"; do
+		    -d "$DOMAIN" \
+		    -d "git.$DOMAIN"; do
 
 		    echo "Certificate request failed. Retrying in 60 seconds..."
 		    sleep 60
@@ -39,11 +40,12 @@ if [ "$CERTBOT" == "true" ]; then
 
 	# Enable SSL site
 	a2ensite darktree-le-ssl.conf
+	a2ensite forgejo-ssl.conf
 
 	cat > /etc/apache2/sites-available/darktree-rewrite.conf <<'EOF'
 	RewriteEngine On
 	RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
-	RewriteCond %{SERVER_NAME} =darktree.net
+	RewriteCond %{SERVER_NAME} ^(darktree\.net|git\.darktree\.net)$
 	RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,NE,R=permanent]
 EOF
 

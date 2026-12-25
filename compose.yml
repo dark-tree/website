@@ -12,6 +12,8 @@ services:
       CERTBOT: ${CERTBOT:-true}
     volumes:
       - ./data/letsencrypt:/etc/letsencrypt
+    networks:
+      - internal
 
   minecraft:
     stop_signal: SIGTERM
@@ -62,3 +64,26 @@ services:
       - ./data/mail/config:/tmp/docker-mailserver
       - ./data/letsencrypt:/etc/letsencrypt:ro
       - /etc/localtime:/etc/localtime:ro
+
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - FORGEJO__server__DOMAIN=git.darktree.net
+      - FORGEJO__server__ROOT_URL=https://git.darktree.net/
+      - FORGEJO__server__HTTP_PORT=3000
+      - FORGEJO__server__DISABLE_SSH=true
+      - FORGEJO__service__DISABLE_REGISTRATION=true
+    restart: unless-stopped
+    volumes:
+      - ./data/forgejo:/data
+      - /etc/localtime:/etc/localtime:ro
+    expose:
+      - "3000"
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
