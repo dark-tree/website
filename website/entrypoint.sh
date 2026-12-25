@@ -33,8 +33,8 @@ if [ "$CERTBOT" == "true" ]; then
 		    -d "$DOMAIN" \
 		    -d "git.$DOMAIN"; do
 
-		    echo "Certificate request failed. Retrying in 60 seconds..."
-		    sleep 60
+		    echo "Certificate request failed. Retrying in 800 seconds..."
+		    sleep 800
 		done
 	fi
 
@@ -61,8 +61,8 @@ EOF
             --cert-name "$MAIL_DOMAIN" \
             -d "$MAIL_DOMAIN"; do
 
-		    echo "Certificate request failed. Retrying in 60 seconds..."
-		    sleep 60
+		    echo "Certificate request failed. Retrying in 800 seconds..."
+		    sleep 800
 		done
     fi
 
